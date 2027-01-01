@@ -10,4 +10,6 @@
     - HttpOnly: true
     - Path: /
   - 예외처리
+    - 이메일이 누락되거나 잘못된 형식인 경우 `400 Bad Request` 반환
+    - 비밀번호가 누락된 경우 `400 Bad Request` 반환
     - 이메일 또는 비밀번호 불일치 시 `401 Unauthorized` 반환
