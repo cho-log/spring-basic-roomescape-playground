@@ -1,9 +1,11 @@
 package roomescape;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import roomescape.member.LoginFailedException;
 
 import java.util.Map;
 
@@ -26,5 +28,13 @@ public class ExceptionController {
 
         return ResponseEntity.badRequest()
                              .body(Map.of("message", message));
+    }
+
+    @ExceptionHandler(LoginFailedException.class)
+    public ResponseEntity<Map<String, String>> handleLoginFailedException(
+            LoginFailedException e
+    ) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                             .body(Map.of("message", e.getMessage()));
     }
 }
