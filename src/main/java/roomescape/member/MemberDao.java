@@ -59,7 +59,7 @@ public class MemberDao {
                 (rs, rowNum) -> new Member(
                         rs.getLong("id"),
                         rs.getString("name"),
-                        rs.getString("emanil"),
+                        rs.getString("email"),
                         rs.getString("role")
                 ),
                 id
