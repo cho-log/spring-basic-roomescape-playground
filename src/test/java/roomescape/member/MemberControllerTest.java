@@ -1,16 +1,25 @@
 package roomescape.member;
 
+import io.jsonwebtoken.JwtBuilder;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.http.Cookie;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
+import io.restassured.specification.RequestSpecification;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import javax.crypto.SecretKey;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,6 +29,9 @@ import static org.hamcrest.Matchers.equalTo;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 public class MemberControllerTest {
+    @Value("${roomescape.auth.jwt.secret}")
+    private String secretKey;
+
     @Test
     void 올바른_이메일과_비밀번호로_로그인에_성공한다() {
         Map<String, String> params = Map.of(
@@ -160,5 +172,177 @@ public class MemberControllerTest {
                 .extract().response();
 
         assertThat(response.getCookie("token")).isNull();
+    }
+
+    @Test
+    void 인증_정보_조회에_성공한다() {
+        Map<String, String> params = Map.of(
+                "email", "admin@email.com",
+                "password", "password"
+        );
+
+        Response response = requestLogin(params)
+                .statusCode(200)
+                .extract().response();
+
+        String token = response.getCookie("token");
+
+        requestLoginCheck(token)
+                .statusCode(200)
+                .body("name", equalTo("어드민"));
+    }
+
+    @Test
+    void 토큰이_누락되면_인증에_실패한다() {
+        assertLoginCheckFailure(
+                null,
+                equalTo("토큰이 존재하지 않습니다.")
+        );
+    }
+
+    @Test
+    void 토큰이_비어_있으면_인증에_실패한다() {
+        assertLoginCheckFailure(
+                "",
+                equalTo("토큰이 존재하지 않습니다.")
+        );
+    }
+
+    @Test
+    void 토큰의_형식이_올바르지_않으면_인증에_실패한다() {
+        assertLoginCheckFailure(
+                "invalid-token",
+                equalTo("유효하지 않은 토큰입니다.")
+        );
+    }
+
+    @Test
+    void 토큰의_서명이_일치하지_않으면_인증에_실패한다() {
+        SecretKey invalidKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+
+        Date now = new Date();
+        long expiration = 1000 * 60 * 15;
+
+        String token = createToken(
+                "1",
+                new Date(now.getTime() + expiration),
+                invalidKey
+        );
+
+        assertLoginCheckFailure(
+                token,
+                equalTo("유효하지 않은 토큰입니다.")
+        );
+    }
+
+    @Test
+    void 토큰이_만료되면_인증에_실패한다() {
+        Date now = new Date();
+
+        String token = createToken(
+                "1",
+                new Date(now.getTime() - 60_000),
+                signingKey()
+        );
+
+        assertLoginCheckFailure(
+                token,
+                equalTo("만료된 토큰입니다.")
+        );
+    }
+
+    @Test
+    void 토큰의_멤버_ID가_누락되면_인증에_실패한다() {
+        Date now = new Date();
+        long expiration = 1000 * 60 * 15;
+
+        String token = createToken(
+                null,
+                new Date(now.getTime() + expiration),
+                signingKey()
+        );
+
+        assertLoginCheckFailure(
+                token,
+                equalTo("유효하지 않은 토큰입니다.")
+        );
+    }
+
+    @Test
+    void 토큰의_멤버_ID가_숫자가_아니면_인증에_실패한다() {
+        Date now = new Date();
+        long expiration = 1000 * 60 * 15;
+
+        String token = createToken(
+                "abc",
+                new Date(now.getTime() + expiration),
+                signingKey()
+        );
+
+        assertLoginCheckFailure(
+                token,
+                equalTo("유효하지 않은 토큰입니다.")
+        );
+    }
+
+    @Test
+    void 토큰에_해당하는_멤버가_존재하지_않으면_인증에_실패한다() {
+        Date now = new Date();
+        long expiration = 1000 * 60 * 15;
+
+        String token = createToken(
+                String.valueOf(Long.MAX_VALUE),
+                new Date(now.getTime() + expiration),
+                signingKey()
+        );
+
+        assertLoginCheckFailure(
+                token,
+                equalTo("인증된 회원이 존재하지 않습니다.")
+        );
+    }
+
+    private ValidatableResponse requestLoginCheck(String token) {
+        RequestSpecification request = RestAssured.given();
+
+        if (token != null) {
+            request.header("Cookie", "token=" + token);
+        }
+
+        return request.when()
+                      .get("/login/check")
+                      .then();
+    }
+
+    private void assertLoginCheckFailure(
+            String token,
+            Matcher<String> message
+    ) {
+        requestLoginCheck(token)
+                .statusCode(401)
+                .body("message", message);
+    }
+
+    private String createToken(
+            String subject,
+            Date expiration,
+            SecretKey signingKey
+    ) {
+        Date now = new Date();
+
+        JwtBuilder builder = Jwts.builder()
+                                 .setIssuedAt(now)
+                                 .setExpiration(expiration);
+
+        if (subject != null) {
+            builder.setSubject(subject);
+        }
+
+        return builder.signWith(signingKey)
+                      .compact();
+    }
+
+    private SecretKey signingKey() {
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
     }
 }
