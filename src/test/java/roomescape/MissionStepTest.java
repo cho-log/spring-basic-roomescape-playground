@@ -10,6 +10,7 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import java.util.HashMap;
 import java.util.Map;
+import roomescape.reservation.ReservationResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,9 +20,48 @@ public class MissionStepTest {
 
     @Test
     void 일단계() {
+        String token = createToken("admin@email.com", "password");  // 일단계에서 토큰을 추출하는 로직을 메서드로 따로 만들어서 활용하세요.
+        assertThat(token).isNotBlank();
+    }
+
+    @Test
+    void 이단계() {
+            String token = createToken("admin@email.com", "password");  // 일단계에서 토큰을 추출하는 로직을 메서드로 따로 만들어서 활용하세요.
+
+            Map<String, String> params = new HashMap<>();
+            params.put("date", "2024-03-01");
+            params.put("time", "1");
+            params.put("theme", "1");
+
+            ExtractableResponse<Response> response = RestAssured.given().log().all()
+                    .body(params)
+                    .cookie("token", token)
+                    .contentType(ContentType.JSON)
+                    .post("/reservations")
+                    .then().log().all()
+                    .extract();
+
+            assertThat(response.statusCode()).isEqualTo(201);
+            assertThat(response.as(ReservationResponse.class).getName()).isEqualTo("어드민");
+
+            params.put("name", "브라운");
+
+            ExtractableResponse<Response> adminResponse = RestAssured.given().log().all()
+                    .body(params)
+                    .cookie("token", token)
+                    .contentType(ContentType.JSON)
+                    .post("/reservations")
+                    .then().log().all()
+                    .extract();
+
+            assertThat(adminResponse.statusCode()).isEqualTo(201);
+            assertThat(adminResponse.as(ReservationResponse.class).getName()).isEqualTo("브라운");
+        }
+
+    private String createToken(String email, String password) {
         Map<String, String> params = new HashMap<>();
-        params.put("email", "admin@email.com");
-        params.put("password", "password");
+        params.put("email", email);
+        params.put("password", password);
 
         ExtractableResponse<Response> response = RestAssured.given().log().all()
                 .contentType(ContentType.JSON)
@@ -31,8 +71,26 @@ public class MissionStepTest {
                 .statusCode(200)
                 .extract();
 
-        String token = response.headers().get("Set-Cookie").getValue().split(";")[0].split("=")[1];
+        return response.headers().get("Set-Cookie").getValue().split(";")[0].split("=")[1];
+    }
 
-        assertThat(token).isNotBlank();
+    @Test
+    void 비밀번호가_틀리면_401() {
+        Map<String, String> params = new HashMap<>();
+        params.put("email", "admin@email.com");
+        params.put("password", "wrong");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/login")
+                .then().statusCode(401);
+    }
+
+    @Test
+    void 로그인하지_않으면_401() {
+        RestAssured.given()
+                .when().get("/login/check")
+                .then().statusCode(401);
     }
 }
