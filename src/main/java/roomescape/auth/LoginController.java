@@ -31,10 +31,8 @@ public class LoginController {
     }
 
     @GetMapping("/login/check")
-    public ResponseEntity<LoginCheckResponse> checkLogin(HttpServletRequest request) {
-        String token = extractTokenFromCookie(request.getCookies());
-        Member member = authService.findMemberByToken(token);
-        return ResponseEntity.ok(new LoginCheckResponse(member.getName()));
+    public ResponseEntity<LoginCheckResponse> checkLogin(LoginMember loginMember) {
+        return ResponseEntity.ok(new LoginCheckResponse(loginMember.name()));
     }
 
     private String extractTokenFromCookie(Cookie[] cookies) {
