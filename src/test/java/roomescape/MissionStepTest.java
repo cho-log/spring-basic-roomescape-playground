@@ -34,5 +34,9 @@ public class MissionStepTest {
         String token = response.headers().get("Set-Cookie").getValue().split(";")[0].split("=")[1];
 
         assertThat(token).isNotBlank();
+
+        RestAssured.given().cookie("token", token)
+                .when().get("/login/check")
+                .then().statusCode(200).body("name", org.hamcrest.Matchers.equalTo("어드민"));
     }
 }
