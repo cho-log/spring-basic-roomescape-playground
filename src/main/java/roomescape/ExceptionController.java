@@ -1,6 +1,6 @@
 package roomescape;
 
-import auth.UnauthorizedException;
+import roomescape.auth.UnauthorizedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
