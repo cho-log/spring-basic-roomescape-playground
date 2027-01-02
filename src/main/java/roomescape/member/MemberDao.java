@@ -52,4 +52,17 @@ public class MemberDao {
                 name
         );
     }
+
+    public Member findById(Long id) {
+        return jdbcTemplate.queryForObject(
+                "SELECT id, name, emanil, role FROM member WHERE id = ?",
+                (rs, rowNum) -> new Member(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        rs.getString("emanil"),
+                        rs.getString("role")
+                ),
+                id
+        );
+    }
 }
