@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component;
 public class CookieExtractor {
 
     public String extractTokenFromCookie(Cookie[] cookies) {
-        if (cookies == null)
+        if (cookies == null) {
             return "";
+        }
         for (Cookie cookie : cookies) {
             if (cookie.getName().equals("token")) {
                 return cookie.getValue();

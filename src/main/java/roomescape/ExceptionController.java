@@ -13,6 +13,7 @@ public class ExceptionController {
         e.printStackTrace();
         return ResponseEntity.badRequest().build();
     }
+
     @ExceptionHandler(AuthorizationException.class)
     public ResponseEntity<Void> handleAuthorizationException(AuthorizationException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

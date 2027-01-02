@@ -1,7 +1,6 @@
 package roomescape.auth;
 
 import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +22,7 @@ public class LoginController {
 
     @PostMapping
     public ResponseEntity<Void> login(@RequestBody LoginRequest request
-    , HttpServletResponse response){
+            , HttpServletResponse response) {
         String token = loginService.login(request);
 
         Cookie cookie = new Cookie("token", token);
@@ -36,9 +35,9 @@ public class LoginController {
     }
 
     @GetMapping("/check")
-    public ResponseEntity<MemberResponse> checkLogin(LoginMember loginMember){
-       MemberResponse memberResponse = new MemberResponse(
-               loginMember.getId(), loginMember.getName(), loginMember.getEmail());
+    public ResponseEntity<MemberResponse> checkLogin(LoginMember loginMember) {
+        MemberResponse memberResponse = new MemberResponse(
+                loginMember.getId(), loginMember.getName(), loginMember.getEmail());
         return ResponseEntity.ok(memberResponse);
     }
 

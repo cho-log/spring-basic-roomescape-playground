@@ -19,16 +19,16 @@ public class JwtProvider {
     public JwtProvider(
             @Value("${roomescape.auth.jwt.secret}") String rawSecretKey,
             @Value("${roomescape.auth.jwt.expire-length}") Long validityInMilliseconds
-    ){
-        final byte[] keyBytes= Base64.getDecoder().decode(rawSecretKey);
-        this.secretKey= Keys.hmacShaKeyFor(keyBytes);
-        this.validityInMilliseconds=validityInMilliseconds;
+    ) {
+        final byte[] keyBytes = Base64.getDecoder().decode(rawSecretKey);
+        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+        this.validityInMilliseconds = validityInMilliseconds;
     }
 
-    public String createToken(String payload){
+    public String createToken(String payload) {
         Claims claims = Jwts.claims().setSubject(payload);
         Date now = new Date();
-        Date validity= new Date(now.getTime() + validityInMilliseconds);
+        Date validity = new Date(now.getTime() + validityInMilliseconds);
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -38,7 +38,7 @@ public class JwtProvider {
                 .compact();
     }
 
-    public String getPayload(String token){
+    public String getPayload(String token) {
         validateToken(token);
         return Jwts.parserBuilder()
                 .setSigningKey(secretKey)
@@ -48,15 +48,15 @@ public class JwtProvider {
                 .getSubject();
     }
 
-    private void validateToken(String token){
-        try{
+    private void validateToken(String token) {
+        try {
             Jws<Claims> claims = Jwts.parserBuilder()
                     .setSigningKey(secretKey)
                     .build()
                     .parseClaimsJws(token);
 
             claims.getBody().getExpiration();
-        } catch(JwtException | IllegalArgumentException e){
+        } catch (JwtException | IllegalArgumentException e) {
             throw new AuthorizationException("유효하지 않은 토큰입니다.");
         }
     }

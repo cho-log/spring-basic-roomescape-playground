@@ -2,12 +2,9 @@ package roomescape.auth;
 
 
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import roomescape.member.Member;
 import roomescape.member.MemberDao;
-import roomescape.member.MemberResponse;
-import roomescape.member.MemberService;
 
 @Service
 public class LoginService {
@@ -31,7 +28,7 @@ public class LoginService {
         }
     }
 
-    public LoginMember findLoginMember(String token){
+    public LoginMember findLoginMember(String token) {
         try {
             Member member = memberDao.findById(Long.valueOf(jwtProvider.getPayload(token)));
             return new LoginMember(member.getId(), member.getName(), member.getEmail(), member.getRole());
