@@ -27,7 +27,7 @@ public class AuthService {
         return jwtTokenProvider.generateToken(member.getId());
     }
 
-    public LoginCheckResponse checkLogin(String token) {
+    public LoginMember getLoginMember(String token) {
         Long memberId = jwtTokenProvider.extractMemberId(token);
 
         Member member = memberDao.findById(memberId)
@@ -35,6 +35,6 @@ public class AuthService {
                                          "인증된 회원이 존재하지 않습니다."
                                  ));
 
-        return new LoginCheckResponse(member.getName());
+        return LoginMember.from(member);
     }
 }
