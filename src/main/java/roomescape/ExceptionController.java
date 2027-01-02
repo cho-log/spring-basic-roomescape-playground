@@ -46,4 +46,12 @@ public class ExceptionController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                              .body(Map.of("message", e.getMessage()));
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgumentException(
+            IllegalArgumentException e
+    ) {
+        return ResponseEntity.badRequest()
+                             .body(Map.of("message", e.getMessage()));
+    }
 }
