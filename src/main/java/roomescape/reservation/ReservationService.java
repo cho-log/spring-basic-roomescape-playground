@@ -1,21 +1,33 @@
 package roomescape.reservation;
 
 import org.springframework.stereotype.Service;
+import roomescape.auth.LoginMember;
+import roomescape.member.MemberDao;
 
 import java.util.List;
 
 @Service
 public class ReservationService {
     private ReservationDao reservationDao;
+    private MemberDao memberDao;
 
-    public ReservationService(ReservationDao reservationDao) {
+    public ReservationService(ReservationDao reservationDao, MemberDao memberDao) {
         this.reservationDao = reservationDao;
+        this.memberDao = memberDao;
     }
 
-    public ReservationResponse save(ReservationRequest reservationRequest) {
-        Reservation reservation = reservationDao.save(reservationRequest);
+    public ReservationResponse save(ReservationRequest reservationRequest, LoginMember loginMember) {
+        String name = findMemberName(reservationRequest.getName(), loginMember);
+        Reservation reservation = reservationDao.save(reservationRequest, name);
 
-        return new ReservationResponse(reservation.getId(), reservationRequest.getName(), reservation.getTheme().getName(), reservation.getDate(), reservation.getTime().getValue());
+        return new ReservationResponse(reservation.getId(), reservation.getName(), reservation.getTheme().getName(), reservation.getDate(), reservation.getTime().getValue());
+    }
+
+    private String findMemberName(String name, LoginMember loginMember) {
+        if (name != null) {
+            return memberDao.findByName(name).getName();
+        }
+        return loginMember.name();
     }
 
     public void deleteById(Long id) {
