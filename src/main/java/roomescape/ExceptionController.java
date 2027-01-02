@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import roomescape.member.LoginFailedException;
+import roomescape.member.UnauthorizedException;
 
 import java.util.Map;
 
@@ -33,6 +34,14 @@ public class ExceptionController {
     @ExceptionHandler(LoginFailedException.class)
     public ResponseEntity<Map<String, String>> handleLoginFailedException(
             LoginFailedException e
+    ) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                             .body(Map.of("message", e.getMessage()));
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Map<String, String>> handleUnauthorizedException(
+            UnauthorizedException e
     ) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                              .body(Map.of("message", e.getMessage()));

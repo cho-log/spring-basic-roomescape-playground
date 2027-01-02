@@ -53,4 +53,28 @@ public class MemberController {
 
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/login/check")
+    public ResponseEntity<LoginCheckResponse> checkLogin(
+            HttpServletRequest request
+    ) {
+        String token = extractTokenFromCookie(request.getCookies());
+        LoginCheckResponse loginCheckResponse = memberService.checkLogin(token);
+
+        return ResponseEntity.ok(loginCheckResponse);
+    }
+
+    private String extractTokenFromCookie(Cookie[] cookies) {
+        if (cookies == null) {
+            return null;
+        }
+
+        for (Cookie cookie : cookies) {
+            if (cookie.getName().equals("token")) {
+                return cookie.getValue();
+            }
+        }
+
+        return null;
+    }
 }
