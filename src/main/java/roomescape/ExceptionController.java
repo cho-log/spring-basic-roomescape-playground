@@ -5,8 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import roomescape.member.LoginFailedException;
-import roomescape.member.UnauthorizedException;
+import roomescape.auth.LoginFailedException;
+import roomescape.auth.UnauthorizedException;
 
 import java.util.Map;
 

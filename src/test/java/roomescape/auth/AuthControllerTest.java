@@ -1,4 +1,4 @@
-package roomescape.member;
+package roomescape.auth;
 
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
@@ -28,7 +28,7 @@ import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.equalTo;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-public class MemberControllerTest {
+public class AuthControllerTest {
     @Value("${roomescape.auth.jwt.secret}")
     private String secretKey;
 
