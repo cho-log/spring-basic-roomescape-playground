@@ -16,11 +16,9 @@ import roomescape.member.MemberResponse;
 public class LoginController {
 
     private final LoginService loginService;
-    private final CookieExtractor cookieExtractor;
 
-    public LoginController(LoginService loginService, CookieExtractor cookieExtractor) {
+    public LoginController(LoginService loginService) {
         this.loginService = loginService;
-        this.cookieExtractor = cookieExtractor;
     }
 
     @PostMapping
@@ -38,11 +36,10 @@ public class LoginController {
     }
 
     @GetMapping("/check")
-    public ResponseEntity<MemberResponse> checkLogin(HttpServletRequest request){
-        String token = cookieExtractor.extractTokenFromCookie(request.getCookies());
-        MemberResponse memberResponse = loginService.findMemberByToken(token);
+    public ResponseEntity<MemberResponse> checkLogin(LoginMember loginMember){
+       MemberResponse memberResponse = new MemberResponse(
+               loginMember.getId(), loginMember.getName(), loginMember.getEmail());
         return ResponseEntity.ok(memberResponse);
     }
-
 
 }

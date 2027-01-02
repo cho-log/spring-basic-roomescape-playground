@@ -27,11 +27,6 @@ public class LoginService {
         return jwtProvider.createToken(member.getId().toString());
     }
 
-    public MemberResponse findMemberByToken(String token){
-        Long memberId = Long.valueOf(jwtProvider.getPayload(token));
-        return memberService.findMemberById(memberId);
-    }
-
     public LoginMember findLoginMember(String token){
         Member member = memberDao.findById(Long.valueOf(jwtProvider.getPayload(token)));
         return new LoginMember(member.getId(), member.getName(), member.getEmail(), member.getRole());
