@@ -2,7 +2,6 @@ package roomescape.member;
 
 import org.springframework.stereotype.Service;
 import roomescape.auth.JwtTokenProvider;
-import roomescape.member.dto.LoginCheckResponse;
 import roomescape.member.dto.LoginRequest;
 import roomescape.member.dto.MemberRequest;
 import roomescape.member.dto.MemberResponse;
@@ -18,7 +17,8 @@ public class MemberService {
     }
 
     public MemberResponse createMember(MemberRequest memberRequest) {
-        Member member = memberDao.save(new Member(memberRequest.getName(), memberRequest.getEmail(), memberRequest.getPassword(), "USER"));
+        Member member = memberDao.save(
+                new Member(memberRequest.getName(), memberRequest.getEmail(), memberRequest.getPassword(), "USER"));
         return new MemberResponse(member.getId(), member.getName(), member.getEmail());
     }
 
@@ -29,10 +29,10 @@ public class MemberService {
     }
 
     //토큰으로 로그인 체크
-    public LoginCheckResponse checkLogin(String token) {
+    public Member findByToken(String token) {
         Long memberId = jwtTokenProvider.getMemberId(token);
-        Member member = memberDao.findById(memberId);
-        return new LoginCheckResponse(member.getName());
+        return memberDao.findById(memberId);
     }
+
 
 }
