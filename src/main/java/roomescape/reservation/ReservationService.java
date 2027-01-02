@@ -1,6 +1,7 @@
 package roomescape.reservation;
 
 import org.springframework.stereotype.Service;
+import roomescape.auth.ForbiddenException;
 import roomescape.auth.LoginMember;
 import roomescape.member.MemberDao;
 
@@ -24,10 +25,13 @@ public class ReservationService {
     }
 
     private String findMemberName(String name, LoginMember loginMember) {
-        if (name != null) {
-            return memberDao.findByName(name).getName();
+        if (name == null) {
+            return loginMember.name();
         }
-        return loginMember.name();
+        if (!loginMember.isAdmin()) {
+            throw new ForbiddenException("관리자만 이름을 지정해 예약할 수 있습니다.");
+        }
+        return memberDao.findByName(name).getName();
     }
 
     public void deleteById(Long id) {
