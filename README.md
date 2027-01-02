@@ -25,3 +25,20 @@
     - 유효하지 않은 토큰일 경우 `401 Unauthorized` 반환
     - 토큰의 유효기간이 만료된 경우 `401 Unauthorized` 반환
     - 토큰에 해당하는 멤버가 없는 경우 `401 Unauthorized` 반환
+
+
+## 2단계 - 로그인 리팩토링
+- 로그인 사용자 정보 조회 로직 분리
+  - `HandlerMethodArgumentResolver`를 이용해 Cookie의 인증 정보를 멤버 객체로 변환
+  - 요청 Cookie에서 token 추출 및 JWT 유효성 검증
+  - 토큰의 멤버 ID로 멤버를 조회하고 `LoginMember` 객체 생성
+  - 컨트롤러 메서드에서 `LoginMember` 객체를 주입받도록 ArgumentResolver 등록
+
+- 예약 생성 기능 변경
+  - `POST /reservations`: 예약 생성 성공 시 `201 Created` 반환
+  - `ReservationRequest`의 name 유무에 따라 예약할 멤버 조회
+    - name 값이 있으면 해당 이름으로 멤버 조회 (기존 관리자 예약 생성 기능)
+    - name 값이 없으면 Cookie의 인증 정보로 조회한 로그인 멤버 사용
+    - name 값과 로그인 정보가 모두 있으면 name 값 우선 적용
+  - 컨트롤러에서 주입받은 `LoginMember`를 예약 생성에 활용
+  - 응답 Body의 name에 실제 예약한 멤버의 이름 반환
