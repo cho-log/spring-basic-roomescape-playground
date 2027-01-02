@@ -74,4 +74,23 @@ public class MissionStepTest {
         return response.headers().get("Set-Cookie").getValue().split(";")[0].split("=")[1];
     }
 
+    @Test
+    void 비밀번호가_틀리면_401() {
+        Map<String, String> params = new HashMap<>();
+        params.put("email", "admin@email.com");
+        params.put("password", "wrong");
+
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(params)
+                .when().post("/login")
+                .then().statusCode(401);
+    }
+
+    @Test
+    void 로그인하지_않으면_401() {
+        RestAssured.given()
+                .when().get("/login/check")
+                .then().statusCode(401);
+    }
 }

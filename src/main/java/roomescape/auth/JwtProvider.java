@@ -57,7 +57,7 @@ public class JwtProvider {
 
             claims.getBody().getExpiration();
         } catch(JwtException | IllegalArgumentException e){
-            throw new RuntimeException("Invalid token");
+            throw new AuthorizationException("유효하지 않은 토큰입니다.");
         }
     }
 }
