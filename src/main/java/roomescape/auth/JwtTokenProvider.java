@@ -31,8 +31,6 @@ public class JwtTokenProvider {
         return Jwts.builder()
                    .setSubject(member.getId().toString())
                    .claim("name", member.getName())
-                   .claim("email", member.getEmail())
-                   .claim("role", member.getRole())
                    .setIssuedAt(now)
                    .setExpiration(expiration)
                    .signWith(key)
@@ -55,9 +53,7 @@ public class JwtTokenProvider {
 
             return new LoginMember(
                     memberId,
-                    extractRequiredClaim(claims, "name"),
-                    extractRequiredClaim(claims, "email"),
-                    extractRequiredClaim(claims, "role")
+                    extractRequiredClaim(claims, "name")
             );
         } catch (ExpiredJwtException e) {
             throw new UnauthorizedException("만료된 토큰입니다.");

@@ -6,7 +6,8 @@
   - 요청 Body의 email, password를 이용해 멤버 조회
   - 조회한 멤버 정보로 JWT 생성
     - sub: 회원 ID
-    - name, email, role: 로그인 사용자 정보
+    - name: 로그인 사용자 이름
+    - iat, exp: 토큰 발급 및 만료 시각
     - 토큰 유효기간: 15분
   - Cookie에 토큰 추가 및 응답
     - Cookie 이름: token
@@ -28,14 +29,14 @@
     - 유효하지 않은 토큰일 경우 `401 Unauthorized` 반환
     - 토큰의 유효기간이 만료된 경우 `401 Unauthorized` 반환
     - 토큰의 회원 ID가 누락되거나 숫자가 아닌 경우 `401 Unauthorized` 반환
-    - 토큰의 name, email, role이 누락되거나 빈 문자열·공백 또는 문자열이 아닌 경우 `401 Unauthorized` 반환
+    - 토큰의 name이 누락되거나 빈 문자열·공백 또는 문자열이 아닌 경우 `401 Unauthorized` 반환
 
 
 ## 2단계 - 로그인 리팩토링
 - 로그인 사용자 정보 조회 로직 분리
   - `HandlerMethodArgumentResolver`를 이용해 Cookie의 인증 정보를 멤버 객체로 변환
   - 요청 Cookie에서 token 추출 및 JWT 유효성 검증
-  - 검증된 토큰의 id(sub), name, email, role로 DB 조회 없이 `LoginMember` 객체 생성
+  - 검증된 토큰의 id(sub), name으로 DB 조회 없이 `LoginMember` 객체 생성
   - 컨트롤러 메서드에서 `LoginMember` 객체를 주입받도록 ArgumentResolver 등록
   - 로그인 사용자 정보는 토큰 발급 시점의 값을 사용하며, 인증 시 DB의 회원 존재 여부를 다시 확인하지 않음
 

@@ -297,11 +297,7 @@ public class AuthControllerTest {
                 String.valueOf(Long.MAX_VALUE),
                 new Date(now.getTime() + expiration),
                 signingKey(),
-                Map.of(
-                        "name", "토큰회원",
-                        "email", "token@email.com",
-                        "role", "USER"
-                )
+                Map.of("name", "토큰회원")
         );
 
         requestLoginCheck(token)
@@ -310,17 +306,10 @@ public class AuthControllerTest {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidMemberClaims")
-    void 토큰의_회원_정보가_누락되거나_유효하지_않으면_인증에_실패한다(
-            String claimName,
-            Object value
-    ) {
-        Map<String, Object> claims = new HashMap<>(Map.of(
-                "name", "어드민",
-                "email", "admin@email.com",
-                "role", "ADMIN"
-        ));
-        claims.put(claimName, value);
+    @MethodSource("invalidMemberNames")
+    void 토큰의_이름이_누락되거나_유효하지_않으면_인증에_실패한다(Object name) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("name", name);
 
         String token = createToken(
                 "1",
@@ -332,10 +321,9 @@ public class AuthControllerTest {
         assertLoginCheckFailure(token, equalTo("유효하지 않은 토큰입니다."));
     }
 
-    private static Stream<Arguments> invalidMemberClaims() {
-        return Stream.of("name", "email", "role")
-                .flatMap(claimName -> Stream.<Object>of(null, "", "   ", 123)
-                        .map(value -> Arguments.of(claimName, value)));
+    private static Stream<Arguments> invalidMemberNames() {
+        return Stream.<Object>of(null, "", "   ", 123)
+                .map(value -> Arguments.of(value));
     }
 
     private ValidatableResponse requestLoginCheck(String token) {
@@ -364,11 +352,7 @@ public class AuthControllerTest {
             Date expiration,
             SecretKey signingKey
     ) {
-        return createToken(subject, expiration, signingKey, Map.of(
-                "name", "어드민",
-                "email", "admin@email.com",
-                "role", "ADMIN"
-        ));
+        return createToken(subject, expiration, signingKey, Map.of("name", "어드민"));
     }
 
     private String createToken(
