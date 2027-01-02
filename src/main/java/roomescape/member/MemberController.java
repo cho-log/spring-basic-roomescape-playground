@@ -4,7 +4,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -45,8 +44,7 @@ public class MemberController {
     }
 
     @GetMapping("/login/check")
-    public MemberResponse checkLogin(@CookieValue("token") String token) {
-        Member member = memberService.findByToken(token);
-        return new MemberResponse(member.getId(), member.getName(), member.getEmail());
+    public MemberResponse checkLogin(LoginMember loginMember) {
+        return new MemberResponse(loginMember.id(), loginMember.name(), loginMember.email());
     }
 }
