@@ -14,4 +14,11 @@ public class MemberService {
         Member member = memberDao.save(new Member(memberRequest.getName(), memberRequest.getEmail(), memberRequest.getPassword(), "USER"));
         return new MemberResponse(member.getId(), member.getName(), member.getEmail());
     }
+
+    public MemberResponse findMemberById(Long id){
+        Member member = memberDao.findById(id);
+        return new MemberResponse(member.getId(), member.getName(), member.getEmail());
+    }
+
+
 }
