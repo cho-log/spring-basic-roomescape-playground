@@ -44,7 +44,7 @@ public class MemberController {
     }
 
     @GetMapping("/login/check")
-    public MemberResponse checkLogin(LoginMember loginMember) {
-        return new MemberResponse(loginMember.id(), loginMember.name(), loginMember.email());
+    public LoginCheckResponse checkLogin(LoginMember loginMember) {
+        return new LoginCheckResponse(loginMember.name());
     }
 }
