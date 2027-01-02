@@ -14,6 +14,8 @@ import io.restassured.specification.RequestSpecification;
 import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +24,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.anyOf;
@@ -286,20 +289,53 @@ public class AuthControllerTest {
     }
 
     @Test
-    void 토큰에_해당하는_멤버가_존재하지_않으면_인증에_실패한다() {
+    void DB에_회원이_없어도_유효한_토큰의_정보로_인증한다() {
         Date now = new Date();
         long expiration = 1000 * 60 * 15;
 
         String token = createToken(
                 String.valueOf(Long.MAX_VALUE),
                 new Date(now.getTime() + expiration),
-                signingKey()
+                signingKey(),
+                Map.of(
+                        "name", "토큰회원",
+                        "email", "token@email.com",
+                        "role", "USER"
+                )
         );
 
-        assertLoginCheckFailure(
-                token,
-                equalTo("인증된 회원이 존재하지 않습니다.")
+        requestLoginCheck(token)
+                .statusCode(200)
+                .body("name", equalTo("토큰회원"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidMemberClaims")
+    void 토큰의_회원_정보가_누락되거나_유효하지_않으면_인증에_실패한다(
+            String claimName,
+            Object value
+    ) {
+        Map<String, Object> claims = new HashMap<>(Map.of(
+                "name", "어드민",
+                "email", "admin@email.com",
+                "role", "ADMIN"
+        ));
+        claims.put(claimName, value);
+
+        String token = createToken(
+                "1",
+                new Date(System.currentTimeMillis() + 60_000),
+                signingKey(),
+                claims
         );
+
+        assertLoginCheckFailure(token, equalTo("유효하지 않은 토큰입니다."));
+    }
+
+    private static Stream<Arguments> invalidMemberClaims() {
+        return Stream.of("name", "email", "role")
+                .flatMap(claimName -> Stream.<Object>of(null, "", "   ", 123)
+                        .map(value -> Arguments.of(claimName, value)));
     }
 
     private ValidatableResponse requestLoginCheck(String token) {
@@ -328,9 +364,23 @@ public class AuthControllerTest {
             Date expiration,
             SecretKey signingKey
     ) {
+        return createToken(subject, expiration, signingKey, Map.of(
+                "name", "어드민",
+                "email", "admin@email.com",
+                "role", "ADMIN"
+        ));
+    }
+
+    private String createToken(
+            String subject,
+            Date expiration,
+            SecretKey signingKey,
+            Map<String, Object> claims
+    ) {
         Date now = new Date();
 
         JwtBuilder builder = Jwts.builder()
+                                 .setClaims(claims)
                                  .setIssuedAt(now)
                                  .setExpiration(expiration);
 

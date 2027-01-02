@@ -24,17 +24,10 @@ public class AuthService {
             throw new LoginFailedException();
         }
 
-        return jwtTokenProvider.generateToken(member.getId());
+        return jwtTokenProvider.generateToken(member);
     }
 
     public LoginMember getLoginMember(String token) {
-        Long memberId = jwtTokenProvider.extractMemberId(token);
-
-        Member member = memberDao.findById(memberId)
-                                 .orElseThrow(() -> new UnauthorizedException(
-                                         "인증된 회원이 존재하지 않습니다."
-                                 ));
-
-        return LoginMember.from(member);
+        return jwtTokenProvider.extractLoginMember(token);
     }
 }
