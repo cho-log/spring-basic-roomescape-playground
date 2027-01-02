@@ -39,4 +39,29 @@ public class MissionStepTest {
                 .when().get("/login/check")
                 .then().statusCode(200).body("name", org.hamcrest.Matchers.equalTo("어드민"));
     }
+
+    @Test
+    void 이단계() {
+        String token = createToken("admin@email.com", "password");
+        Map<String, String> params = new HashMap<>();
+        params.put("date", "2024-03-01");
+        params.put("time", "1");
+        params.put("theme", "1");
+
+        assertReservationName(params, token, "어드민");
+        params.put("name", "브라운");
+        assertReservationName(params, token, "브라운");
+    }
+
+    private void assertReservationName(Map<String, String> params, String token, String name) {
+        RestAssured.given().body(params).cookie("token", token).contentType(ContentType.JSON)
+                .when().post("/reservations")
+                .then().statusCode(201).body("name", org.hamcrest.Matchers.equalTo(name));
+    }
+
+    private String createToken(String email, String password) {
+        return RestAssured.given().contentType(ContentType.JSON)
+                .body(Map.of("email", email, "password", password))
+                .when().post("/login").then().statusCode(200).extract().cookie("token");
+    }
 }
